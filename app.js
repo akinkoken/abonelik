@@ -90,6 +90,11 @@
   }
   function saatKisa(s) { return String(s || '').replace(/^0(\d:)/, '$1'); }
   function periyotAd(d) { return { aylik: 'aylık', '3aylik': '3 aylık', '6aylik': '6 aylık', yillik: 'yıllık' }[d] || ''; }
+  function taahhutRozet(ab, b) {
+    if (ab.iptal) return '';
+    var k = H.taahhutKalan(ab, b);
+    return (k !== null && k >= 0 && k <= 60) ? '<span class="rozet deneme">Taahhüt: ' + k + ' gün</span>' : '';
+  }
   function tonSinif(fark) { return fark <= 0 ? ' acil' : fark <= 3 ? ' yakin' : ''; }
 
   function ik(yol, ek) {
@@ -259,7 +264,7 @@
     return '<button class="satir' + (iptal ? ' iptal-satir' : '') + '" data-e="detay" data-id="' + esc(ab.id) + '">' +
       logoHTML(ab, 44) +
       '<span class="orta"><span class="ad">' + esc(ab.ad) + '</span><span class="alt-bilgi"><span class="vade' + tonu + '">' + esc(tarih) + '</span>' +
-      (H.denemeAktif(ab, b) ? '<span class="rozet deneme">Deneme</span>' : '') + '</span>' +
+      (H.denemeAktif(ab, b) ? '<span class="rozet deneme">Deneme</span>' : '') + taahhutRozet(ab, b) + '</span>' +
       (kart ? '<span class="kart-cip"><span class="nokta" style="background:' + rk(kart.renk) + '"></span>' + esc(kart.ad) + '</span>' : '') +
       '</span><span class="tutar">' + esc(H.formatPara(ab.tutar, ab.para)) + '<small>' + esc(periyotAd(ab.donem)) + '</small>' +
       (alt ? '<small>' + esc(alt) + '</small>' : '') + '</span><span class="ok">' + IK.sag + '</span></button>';
@@ -275,6 +280,13 @@
     var oz = H.ozet(veri, b);
     var akt = veri.abonelikler.filter(function (a) { return !a.iptal; });
     var ipt = veri.abonelikler.filter(function (a) { return a.iptal; });
+    akt.forEach(function (a) {
+      var k = H.taahhutKalan(a, b);
+      if (k !== null && k >= 0 && k <= 30) {
+        h += '<button class="uyari uyari-dugme" data-e="detay" data-id="' + esc(a.id) + '"><span>' + esc(a.ad) + ' taahhüdü ' +
+          (k === 0 ? 'bugün bitiyor' : k + ' gün sonra bitiyor') + '</span></button>';
+      }
+    });
     if (oz.kurEksik > 0) {
       h += '<div class="uyari"><span>Kur girilmedi: ' + oz.kurEksik + ' abonelik toplama katılmıyor.</span><button class="dugme" data-e="kurGuncelle">Kuru güncelle</button></div>';
     }
@@ -349,7 +361,7 @@
     var fark = H.gunFarki(b, o.tarih);
     var fiyat = H.fiyatTarihte(a, o.tarih);
     return '<button class="satir" data-e="detay" data-id="' + esc(a.id) + '">' + logoHTML(a, 44) + '<span class="orta"><span class="ad">' + esc(a.ad) +
-      '</span><span class="alt-bilgi"><span class="vade' + tonSinif(fark < 0 ? 99 : fark) + '">' + esc(kisaTarih(o.tarih) + ' · ' + gunGoreli(fark).toLocaleLowerCase('tr')) + '</span></span></span><span class="tutar">' +
+      '</span><span class="alt-bilgi"><span class="vade' + tonSinif(fark < 0 ? 99 : fark) + '">' + esc(kisaTarih(o.tarih) + ' · ' + gunGoreli(fark).toLocaleLowerCase('tr')) + '</span>' + taahhutRozet(a, b) + '</span></span><span class="tutar">' +
       esc(H.formatPara(fiyat, a.para)) + (a.para !== 'TRY' && o.tutarTL > 0 ? '<small>≈ ' + esc(H.formatTL(o.tutarTL)) + '</small>' : '') + '</span></button>';
   }
   function halkaStilHtml(liste) {
@@ -575,6 +587,11 @@
     h += satir('Ödeme yöntemi', kart ? esc(kart.ad) + (kart.son4 ? ' •••• ' + esc(kart.son4) : '') : 'Belirtilmedi');
     if (a.not) h += satir('Not', esc(a.not));
     if (a.deneme) h += satir('Deneme bitişi', esc(kisaTarih(a.deneme.bitis, true)));
+    var tk = H.taahhutKalan(a, b);
+    if (tk !== null) {
+      var tkMetin = tk > 0 ? tk + ' gün kaldı' : (tk === 0 ? 'bugün bitiyor' : 'bitti');
+      h += satir('Taahhüt bitişi', esc(kisaTarih(a.taahhutBitis, true)) + ' · ' + (tk <= 0 ? '<span style="color:var(--tehlike)">' + esc(tkMetin) + '</span>' : esc(tkMetin)));
+    }
     h += '</div>';
 
     var gecmis = H.odemeGecmisi(a, b).reverse();
@@ -722,7 +739,10 @@
     h += '<div class="alan"><label for="f-hsaat">Hatırlatma saati</label><input type="time" id="f-hsaat" value="' + esc(f.hatirlatSaat) + '"><div class="hata" id="h-hsaat"></div></div>';
     h += '<div class="anahtar-satir"><label for="f-deneme">Ücretsiz deneme</label><span class="anahtar"><input type="checkbox" id="f-deneme"' + (f.deneme ? ' checked' : '') + '><i></i></span></div>';
     h += '<div class="alan" id="deneme-alan"' + (f.deneme ? '' : ' hidden') + ' style="margin-bottom:0"><label for="f-dbitis">Deneme bitiş tarihi</label><input type="date" id="f-dbitis" value="' + esc(f.deneme ? f.deneme.bitis : '') + '"><div class="hata" id="h-dbitis"></div>' +
-      '<p class="kucuk soluk" style="margin-top:8px">Deneme sürerken ilk ödeme deneme bitiş tarihinde yapılır.</p></div></div>';
+      '<p class="kucuk soluk" style="margin-top:8px">Deneme sürerken ilk ödeme deneme bitiş tarihinde yapılır.</p></div>';
+    h += '<div class="anahtar-satir"><label for="f-taahhut">Taahhüt var</label><span class="anahtar"><input type="checkbox" id="f-taahhut"' + (f.taahhutBitis ? ' checked' : '') + '><i></i></span></div>';
+    h += '<div class="alan" id="taahhut-alan"' + (f.taahhutBitis ? '' : ' hidden') + ' style="margin-bottom:0"><label for="f-tbitis">Taahhüt bitişi</label><input type="date" id="f-tbitis" value="' + esc(f.taahhutBitis || '') + '"><div class="hata" id="h-tbitis"></div>' +
+      '<p class="kucuk soluk" style="margin-top:8px">Bitişten 30 gün önce ve bitiş gününde takvim hatırlatması eklenir.</p></div></div>';
     h += '<div class="kart"><div class="alan" style="margin-bottom:0"><label for="f-not">Not</label><textarea id="f-not" maxlength="300">' + esc(f.not) + '</textarea></div></div>';
     h += '<input type="hidden" id="f-id" value="' + esc(f.id || '') + '"></div></form>';
     katmanAc(h);
@@ -781,15 +801,17 @@
     var gun = sec === 'ozel' ? parseInt(v('f-hozel'), 10) : parseInt(sec, 10);
     var deneme = $('f-deneme').checked;
     if (!ad) hata.ad = 'Lütfen aboneliğin adını yazınız.';
-    if (isNaN(tutar) || tutar <= 0) hata.tutar = 'Lütfen geçerli bir tutar giriniz (ör. 229,99).';
+    if (isNaN(tutar) || tutar < 0 || (tutar === 0 && !deneme)) hata.tutar = 'Lütfen geçerli bir tutar giriniz (ör. 229,99). Ücretsiz denemede 0 yazabilirsiniz.';
     if (!H.tarihAyir(v('f-ilk'))) hata.ilk = 'Lütfen ilk ödeme tarihini seçiniz.';
     if (sec === 'ozel' && !(gun >= 1 && gun <= 30)) hata.hozel = 'Lütfen 1 ile 30 arasında bir gün giriniz.';
     if (!H.saatGecerli(v('f-hsaat'))) hata.hsaat = 'Lütfen hatırlatma saatini seçiniz.';
     if (deneme && !H.tarihAyir(v('f-dbitis'))) hata.dbitis = 'Lütfen deneme bitiş tarihini seçiniz.';
+    var taahhut = $('f-taahhut').checked;
+    if (taahhut && !H.tarihAyir(v('f-tbitis'))) hata.tbitis = 'Lütfen taahhüt bitiş tarihini seçiniz.';
     formHata(hata);
     var ilkHata = Object.keys(hata)[0];
     if (ilkHata) {
-      var hedef = $({ ad: 'f-ad', tutar: 'f-tutar', ilk: 'f-ilk', hozel: 'f-hozel', hsaat: 'f-hsaat', dbitis: 'f-dbitis' }[ilkHata]);
+      var hedef = $({ ad: 'f-ad', tutar: 'f-tutar', ilk: 'f-ilk', hozel: 'f-hozel', hsaat: 'f-hsaat', dbitis: 'f-dbitis', tbitis: 'f-tbitis' }[ilkHata]);
       hedef.scrollIntoView({ block: 'center' });
       hedef.focus();
       return;
@@ -801,6 +823,7 @@
       kategori: v('f-kat'), kartId: v('f-kart') || null, not: v('f-not').trim(), renk: durum.form.renk, hatirlatGun: gun, hatirlatSaat: v('f-hsaat'),
       deneme: deneme ? { bitis: v('f-dbitis') } : null, iptal: mevcut ? mevcut.iptal : false, fiyatGecmisi: mevcut ? (mevcut.fiyatGecmisi || []).slice() : []
     };
+    if (taahhut) yeni.taahhutBitis = v('f-tbitis');
     if (durum.form.logo) yeni.logo = durum.form.logo;
     if (durum.form.logoSlug) yeni.logoSlug = durum.form.logoSlug;
     if (durum.form.logoSlug2) yeni.logoSlug2 = durum.form.logoSlug2;
@@ -1070,6 +1093,7 @@
     } else if (id === 'f-logo2') { durum.form.logoSlug2 = el.value; logoOnizle(); }
     else if (id === 'f-hatirlat') $('ozel-alan').hidden = el.value !== 'ozel';
     else if (id === 'f-deneme') $('deneme-alan').hidden = !el.checked;
+    else if (id === 'f-taahhut') $('taahhut-alan').hidden = !el.checked;
     else if (id === 'f-kart' && el.value === '__yeni') {
       kartDiyalogu(null).then(function (k) {
         el.innerHTML = kartSecenekleri(k ? k.id : durum.form.eskiKart);

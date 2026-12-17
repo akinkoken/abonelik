@@ -90,6 +90,12 @@
     return !!(ab.deneme && ab.deneme.bitis && ab.deneme.bitis >= bugun && !ab.iptal);
   }
 
+  /* Taahhüt bitişine kalan gün (geçtiyse negatif). Taahhüt yoksa null. */
+  function taahhutKalan(ab, bugun) {
+    if (!ab || !tarihAyir(ab.taahhutBitis)) return null;
+    return gunFarki(bugun, ab.taahhutBitis);
+  }
+
   /* ---------- tutarlar ---------- */
   function kurAl(para, kurlar) {
     if (!para || para === 'TRY') return 1;
@@ -429,6 +435,15 @@
       s = s.concat(olay(ab.id + '-deneme@aboneliklerim', ab.deneme.bitis, saat,
         ab.ad + ' ücretsiz deneme bitiyor', 'Ücretsiz deneme bitmeden iptal etmeyi unutmayınız.', null, Math.max(2, gun), bugun));
     }
+    if (tarihAyir(ab.taahhutBitis) && ab.taahhutBitis >= bugun) {
+      var tb = ab.taahhutBitis;
+      var tAciklama = 'Taahhüt bitişi ' + tarihGoster(tb) + '. Yeni fiyat görüşmesi veya iptal için.';
+      var otuz = gunKaydir(tb, -30);
+      if (otuz >= bugun) {
+        s = s.concat(olay(ab.id + '-taahhut-30@aboneliklerim', otuz, saat, ab.ad + ': taahhüt 30 gün sonra bitiyor', tAciklama, null, 0, bugun));
+      }
+      s = s.concat(olay(ab.id + '-taahhut@aboneliklerim', tb, saat, ab.ad + ': taahhüt bugün bitiyor', tAciklama, null, 0, bugun));
+    }
     s.push('END:VCALENDAR');
     return s.map(icsKatla).join('\r\n') + '\r\n';
   }
@@ -445,13 +460,13 @@
     var kurlar = (veri.ayarlar && veri.ayarlar.kurlar) || {};
     var kartAd = {};
     (veri.kartlar || []).forEach(function (k) { kartAd[k.id] = k.ad + (k.son4 ? ' (' + k.son4 + ')' : ''); });
-    var satirlar = [['Ad', 'Tutar', 'Para birimi', 'Dönem', 'İlk ödeme', 'Sonraki ödeme', 'Aylık karşılık (TL)', 'Kategori', 'Kart', 'Durum', 'Not']];
+    var satirlar = [['Ad', 'Tutar', 'Para birimi', 'Dönem', 'İlk ödeme', 'Sonraki ödeme', 'Aylık karşılık (TL)', 'Kategori', 'Kart', 'Durum', 'Not', 'Taahhüt bitişi']];
     (veri.abonelikler || []).forEach(function (ab) {
       var durum = ab.iptal ? 'İptal' : (denemeAktif(ab, bugun) ? 'Deneme' : 'Aktif');
       satirlar.push([
         ab.ad, formatSayi(ab.tutar, 2), ab.para, DONEM_AD[ab.donem] || ab.donem, ab.ilkOdeme,
         ab.iptal ? '' : (sonrakiOdeme(ab, bugun) || ''), formatSayi(aylikKarsilik(ab, kurlar), 2),
-        ab.kategori, ab.kartId ? (kartAd[ab.kartId] || '') : '', durum, ab.not || ''
+        ab.kategori, ab.kartId ? (kartAd[ab.kartId] || '') : '', durum, ab.not || '', ab.taahhutBitis || ''
       ]);
     });
     return '\uFEFF' + satirlar.map(function (r) { return r.map(csvHucre).join(';'); }).join('\r\n') + '\r\n';
@@ -496,6 +511,7 @@
         deneme: (a.deneme && tarihAyir(a.deneme.bitis)) ? { bitis: a.deneme.bitis } : null,
         iptal: !!a.iptal, fiyatGecmisi: Array.isArray(a.fiyatGecmisi) ? a.fiyatGecmisi : []
       };
+      if (typeof a.taahhutBitis === 'string' && tarihAyir(a.taahhutBitis)) yeniAb.taahhutBitis = a.taahhutBitis;
       if (typeof a.logo === 'string' && a.logo.indexOf('data:image/') === 0 && a.logo.length < 200000) yeniAb.logo = a.logo;
       if (typeof a.logoSlug === 'string' && /^[a-z0-9]+$/.test(a.logoSlug)) yeniAb.logoSlug = a.logoSlug;
       if (typeof a.logoSlug2 === 'string' && /^[a-z0-9]+$/.test(a.logoSlug2)) yeniAb.logoSlug2 = a.logoSlug2;
@@ -507,7 +523,7 @@
   var API = {
     AYLAR: AYLAR, GUNLER_KISA: GUNLER_KISA, DONEM_AY: DONEM_AY, DONEM_AD: DONEM_AD, PARA_SIMGE: PARA_SIMGE, KATEGORILER: KATEGORILER,
     tarihAyir: tarihAyir, tarihYaz: tarihYaz, ayGun: ayGun, ayKaydir: ayKaydir, gunFarki: gunFarki, haftaGunu: haftaGunu, bugunStr: bugunStr,
-    sonrakiOdeme: sonrakiOdeme, ileriOdemeler: ileriOdemeler, aralikOdemeleri: aralikOdemeleri, denemeAktif: denemeAktif,
+    sonrakiOdeme: sonrakiOdeme, ileriOdemeler: ileriOdemeler, aralikOdemeleri: aralikOdemeleri, denemeAktif: denemeAktif, taahhutKalan: taahhutKalan,
     kurAl: kurAl, kurEksik: kurEksik, tutarTL: tutarTL, aylikKarsilik: aylikKarsilik, ozet: ozet, ayOdemeleri: ayOdemeleri,
     KATEGORI_AD: KATEGORI_AD, katGoster: katGoster, fiyatTarihte: fiyatTarihte, odemeGecmisi: odemeGecmisi, toplamHarcama: toplamHarcama,
     abonelikSuresi: abonelikSuresi, fiyatDegisimYuzde: fiyatDegisimYuzde, donemOdemeleri: donemOdemeleri, haftaBasi: haftaBasi,

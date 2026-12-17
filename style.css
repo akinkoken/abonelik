@@ -297,6 +297,7 @@ svg { flex: none; }
   background: var(--uyari-soluk); color: var(--uyari); border-radius: 14px; padding: 8px 16px; margin-bottom: 16px; font-size: 14px; font-weight: 600;
 }
 .uyari .dugme { min-height: 44px; }
+button.uyari-dugme { width: 100%; border: 0; min-height: 44px; font-family: inherit; text-align: left; cursor: pointer; }
 .bildirim-seridi { background: var(--tehlike-soluk); color: var(--tehlike); }
 
 /* ---------- çipler ---------- */
