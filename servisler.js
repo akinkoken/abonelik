@@ -10,6 +10,7 @@ var SERVISLER = [
   { ad: 'Exxen', kategori: 'Dizi/Film', renk: '#b8860b', para: 'TRY', logo: 'exxen' },
   { ad: 'Gain', kategori: 'Dizi/Film', renk: '#e0457b', para: 'TRY', logo: 'gain' },
   { ad: 'TOD', kategori: 'Dizi/Film', renk: '#2563eb', para: 'TRY', logo: 'tod' },
+  { ad: 'Digitürk', kategori: 'Spor', renk: '#b91c3b', para: 'TRY', logo: 'digiturk' },
   { ad: 'beIN CONNECT', kategori: 'Spor', renk: '#6d28d9', para: 'TRY', logo: 'bein' },
   { ad: 'Tabii', kategori: 'Dizi/Film', renk: '#0d9488', para: 'TRY', logo: 'tabii' },
   { ad: 'Mubi', kategori: 'Dizi/Film', renk: '#334155', para: 'TRY', logo: 'mubi' },

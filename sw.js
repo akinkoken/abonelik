@@ -1,5 +1,5 @@
 /* Çevrimdışı önbellek: tüm uygulama dosyaları cache-first. Sürüm değişince eski önbellek silinir. */
-var SURUM = 'ab-v11';
+var SURUM = 'ab-v12';
 var DOSYALAR = [
   './', './index.html', './style.css', './app.js', './hesap.js', './servisler.js', './logolar.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
