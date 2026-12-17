@@ -37,8 +37,23 @@
     return rk(L && L.renk ? L.renk : (ab && ab.renk));
   }
   /* Yuvarlak logo: 1) yüklenen resim, 2) marka logosu (LOGOLAR), 3) renkli harf. */
+  /* Paket (iki servis): ikinci logo geçerliyse ve kullanıcı resmi yoksa true. */
+  function ciftMi(ab) {
+    if (!ab || !ab.logoSlug2 || typeof LOGOLAR === 'undefined' || !LOGOLAR[ab.logoSlug2]) return false;
+    return !(typeof ab.logo === 'string' && ab.logo.indexOf('data:image/') === 0);
+  }
+  function slugAd(slug) {
+    for (var i = 0; i < SERVISLER.length; i++) { if (SERVISLER[i].logo === slug) return SERVISLER[i].ad; }
+    return '';
+  }
   function logoHTML(ab, boyut) {
     boyut = boyut || 44;
+    if (ciftMi(ab)) {
+      var d = Math.round(boyut * 0.68);
+      return '<span class="logo-cift" style="width:' + boyut + 'px;height:' + boyut + 'px" aria-hidden="true">' +
+        '<span class="lc-1" style="width:' + d + 'px;height:' + d + 'px">' + logoHTML({ ad: ab.ad, renk: ab.renk, logoSlug: ab.logoSlug }, d) + '</span>' +
+        '<span class="lc-2" style="width:' + d + 'px;height:' + d + 'px">' + logoHTML({ ad: ab.ad, renk: ab.renk, logoSlug: ab.logoSlug2 }, d) + '</span></span>';
+    }
     var stil = 'width:' + boyut + 'px;height:' + boyut + 'px;border-radius:50%;';
     if (ab && typeof ab.logo === 'string' && ab.logo.indexOf('data:image/') === 0) {
       return '<span class="logo logo-resim" style="' + stil + '" aria-hidden="true"><img src="' + esc(ab.logo) + '" alt=""></span>';
@@ -220,7 +235,9 @@
       koniler.push(renk + ' ' + a0.toFixed(1) + 'deg ' + a1.toFixed(1) + 'deg');
       if (a1 - a0 > 16) {
         var rad = orta * Math.PI / 180;
-        rozetler += '<span class="halka-rozet" style="left:' + (50 + 40 * Math.sin(rad)).toFixed(2) + '%;top:' + (50 - 40 * Math.cos(rad)).toFixed(2) + '%">' + logoHTML(d.a, 26) + '</span>';
+        var rcift = ciftMi(d.a);
+        rozetler += '<span class="halka-rozet' + (rcift ? ' cift' : '') + '" style="left:' + (50 + 40 * Math.sin(rad)).toFixed(2) + '%;top:' + (50 - 40 * Math.cos(rad)).toFixed(2) + '%">' +
+          (rcift ? '<span class="rc rc1">' + logoHTML({ ad: d.a.ad, renk: d.a.renk, logoSlug: d.a.logoSlug }, 20) + '</span><span class="rc rc2">' + logoHTML({ ad: d.a.ad, renk: d.a.renk, logoSlug: d.a.logoSlug2 }, 20) + '</span>' : logoHTML(d.a, 26)) + '</span>';
       }
       ofs += len;
     });
@@ -540,7 +557,9 @@
     var h = '<div class="detay-zemin" style="--dr:' + renk + '"></div><div class="detay-ic">';
     h += '<div class="detay-ust"><button class="yuvarlak-dugme cam" data-e="katmanKapat" aria-label="Geri">' + IK.sol + '</button><h2>Detay</h2>' +
       '<button class="hap-dugme" data-e="duzenle" data-id="' + esc(a.id) + '">Düzenle</button></div>';
-    h += '<div class="detay-kahraman"><span class="detay-logo">' + logoHTML(a, 72) + '</span><h2>' + esc(a.ad) + '</h2><p class="soluk">' + esc(H.formatPara(a.tutar, a.para)) + '</p>' +
+    h += '<div class="detay-kahraman"><span class="detay-logo">' + logoHTML(a, 72) + '</span><h2>' + esc(a.ad) + '</h2>' +
+      (ciftMi(a) && slugAd(a.logoSlug) && slugAd(a.logoSlug2) ? '<p class="soluk kucuk">' + esc(slugAd(a.logoSlug)) + ' + ' + esc(slugAd(a.logoSlug2)) + '</p>' : '') +
+      '<p class="soluk">' + esc(H.formatPara(a.tutar, a.para)) + '</p>' +
       ((a.iptal || H.denemeAktif(a, b)) ? '<p>' + (a.iptal ? '<span class="rozet iptal">İptal edildi</span>' : '') + (H.denemeAktif(a, b) ? ' <span class="rozet deneme">Deneme</span>' : '') + '</p>' : '') + '</div>';
     var toplam = H.toplamHarcama(a, b);
     var sure = H.abonelikSuresi(a, b);
@@ -655,9 +674,19 @@
     var h = '';
     SERVISLER.forEach(function (s, i) {
       if (q && s.ad.toLocaleLowerCase('tr').indexOf(q) < 0) return;
-      h += '<button type="button" class="hazir" data-e="hazir" data-i="' + i + '">' + logoHTML({ ad: s.ad, renk: s.renk, logoSlug: s.logo }, 48) + '<span>' + esc(s.ad) + '</span></button>';
+      h += '<button type="button" class="hazir" data-e="hazir" data-i="' + i + '">' + logoHTML({ ad: s.ad, renk: s.renk, logoSlug: s.logo, logoSlug2: s.logo2 }, 48) + '<span>' + esc(s.ad) + '</span></button>';
     });
     $('hazirlar').innerHTML = h || '<span class="soluk kucuk">Eşleşen servis yok. Adı kendiniz yazabilirsiniz.</span>';
+  }
+
+  function logo2Secenekleri(sec) {
+    var goruldu = {}, h = '';
+    SERVISLER.forEach(function (s) {
+      if (!s.logo || s.logo2 || goruldu[s.logo]) return;
+      goruldu[s.logo] = true;
+      h += '<option value="' + esc(s.logo) + '"' + (s.logo === sec ? ' selected' : '') + '>' + esc(s.ad) + '</option>';
+    });
+    return h;
   }
 
   function formAc(id) {
@@ -667,7 +696,7 @@
       id: null, ad: '', tutar: '', para: 'TRY', donem: 'aylik', ilkOdeme: b, kategori: 'Diğer', kartId: null, not: '', renk: RENKLER[0],
       hatirlatGun: 1, hatirlatSaat: '10:00', deneme: null, iptal: false, fiyatGecmisi: []
     };
-    durum.form = { renk: rk(f.renk), eskiKart: f.kartId || '', logo: f.logo || '', logoSlug: f.logoSlug || '' };
+    durum.form = { renk: rk(f.renk), eskiKart: f.kartId || '', logo: f.logo || '', logoSlug: f.logoSlug || '', logoSlug2: f.logoSlug2 || '' };
     var g = f.hatirlatGun;
     var secim = [0, 1, 3, 7].indexOf(g) >= 0 ? String(g) : 'ozel';
     var opt = function (liste, sec) { return liste.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(sec) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); };
@@ -677,9 +706,10 @@
       h += '<div class="alan"><label for="arama">Hazır servis</label><input type="search" id="arama" class="arama" placeholder="Ara (ör. Netflix)" autocomplete="off" enterkeyhint="search"><div class="hazirlar" id="hazirlar"></div></div>';
     }
     h += '<div class="kart"><div class="alan"><label for="f-ad">Ad</label><input id="f-ad" maxlength="40" autocomplete="off" value="' + esc(f.ad) + '"><div class="hata" id="h-ad"></div></div>';
-    h += '<div class="alan" style="margin-bottom:0"><span class="etiket">Logo</span><div class="logo-satir"><span id="logo-onizleme">' + logoHTML({ ad: f.ad, renk: f.renk, logo: f.logo, logoSlug: f.logoSlug }, 48) + '</span>' +
+    h += '<div class="alan" style="margin-bottom:0"><span class="etiket">Logo</span><div class="logo-satir"><span id="logo-onizleme">' + logoHTML({ ad: f.ad, renk: f.renk, logo: f.logo, logoSlug: f.logoSlug, logoSlug2: f.logoSlug2 }, 48) + '</span>' +
       '<button type="button" class="dugme" data-e="logoSec">Resim seç</button><button type="button" class="dugme" data-e="logoKaldir">Kaldır</button>' +
-      '<input type="file" id="f-logo-dosya" accept="image/*" hidden></div><div class="hata" id="h-logo"></div></div></div>';
+      '<input type="file" id="f-logo-dosya" accept="image/*" hidden></div><div class="hata" id="h-logo"></div>' +
+      '<label for="f-logo2" style="margin-top:12px">Paket (ikinci servis)</label><select id="f-logo2"><option value="">Yok</option>' + logo2Secenekleri(f.logoSlug2) + '</select></div></div>';
     h += '<div class="kart"><div class="alan"><label for="f-tutar">Tutar</label><div class="iki-tutar"><div style="min-width:0"><input id="f-tutar" inputmode="decimal" autocomplete="off" placeholder="Ör. 229,99" value="' + esc(f.tutar === '' ? '' : String(f.tutar).replace('.', ',')) + '"></div>' +
       '<select id="f-para" aria-label="Para birimi">' + opt([['TRY', '₺ TL'], ['USD', '$ Dolar'], ['EUR', '€ Euro']], f.para) + '</select></div><div class="hata" id="h-tutar"></div></div>';
     h += '<div class="alan"><label for="f-donem">Dönem</label><select id="f-donem">' + opt([['aylik', 'Aylık'], ['3aylik', '3 aylık'], ['6aylik', '6 aylık'], ['yillik', 'Yıllık']], f.donem) + '</select></div>';
@@ -702,7 +732,7 @@
   function logoOnizle() {
     var el = $('logo-onizleme');
     if (!el || !durum.form) return;
-    el.innerHTML = logoHTML({ ad: $('f-ad').value, renk: durum.form.renk, logo: durum.form.logo, logoSlug: durum.form.logoSlug }, 48);
+    el.innerHTML = logoHTML({ ad: $('f-ad').value, renk: durum.form.renk, logo: durum.form.logo, logoSlug: durum.form.logoSlug, logoSlug2: durum.form.logoSlug2 }, 48);
   }
   function logoHata(m) { var e = $('h-logo'); if (e) e.textContent = m || ''; }
   /* Seçilen resmi ortadan kare kırpıp 128x128 küçültür; veri küçük kalır. */
@@ -773,6 +803,7 @@
     };
     if (durum.form.logo) yeni.logo = durum.form.logo;
     if (durum.form.logoSlug) yeni.logoSlug = durum.form.logoSlug;
+    if (durum.form.logoSlug2) yeni.logoSlug2 = durum.form.logoSlug2;
     if (mevcut && mevcut.tutar !== yeni.tutar && mevcut.para === yeni.para) yeni.fiyatGecmisi.push({ tarih: bugun(), eski: mevcut.tutar, yeni: yeni.tutar });
     if (mevcut) veri.abonelikler[veri.abonelikler.indexOf(mevcut)] = yeni; else veri.abonelikler.push(yeni);
     if (!kaydet()) return;
@@ -989,6 +1020,8 @@
         durum.form.renk = rk(s.renk);
         $('renkler-form').innerHTML = renkHtml(s.renk, 'form');
         durum.form.logoSlug = s.logo || '';
+        durum.form.logoSlug2 = s.logo2 || '';
+        if ($('f-logo2')) $('f-logo2').value = durum.form.logoSlug2;
         durum.form.logo = '';
         logoHata('');
         logoOnizle();
@@ -996,7 +1029,7 @@
         break;
       }
       case 'logoSec': $('f-logo-dosya').click(); break;
-      case 'logoKaldir': durum.form.logo = ''; durum.form.logoSlug = ''; logoHata(''); logoOnizle(); break;
+      case 'logoKaldir': durum.form.logo = ''; durum.form.logoSlug = ''; durum.form.logoSlug2 = ''; if ($('f-logo2')) $('f-logo2').value = ''; logoHata(''); logoOnizle(); break;
       case 'filtreTum': durum.kartFiltre = null; durum.katFiltre = null; render(); break;
       case 'katFiltre': durum.katFiltre = durum.katFiltre === v ? null : v; render(); break;
       case 'renkSec':
@@ -1034,7 +1067,8 @@
     if (id === 'f-logo-dosya') {
       if (el.files && el.files[0]) logoYukle(el.files[0]);
       el.value = '';
-    } else if (id === 'f-hatirlat') $('ozel-alan').hidden = el.value !== 'ozel';
+    } else if (id === 'f-logo2') { durum.form.logoSlug2 = el.value; logoOnizle(); }
+    else if (id === 'f-hatirlat') $('ozel-alan').hidden = el.value !== 'ozel';
     else if (id === 'f-deneme') $('deneme-alan').hidden = !el.checked;
     else if (id === 'f-kart' && el.value === '__yeni') {
       kartDiyalogu(null).then(function (k) {

@@ -498,6 +498,7 @@
       };
       if (typeof a.logo === 'string' && a.logo.indexOf('data:image/') === 0 && a.logo.length < 200000) yeniAb.logo = a.logo;
       if (typeof a.logoSlug === 'string' && /^[a-z0-9]+$/.test(a.logoSlug)) yeniAb.logoSlug = a.logoSlug;
+      if (typeof a.logoSlug2 === 'string' && /^[a-z0-9]+$/.test(a.logoSlug2)) yeniAb.logoSlug2 = a.logoSlug2;
       v.abonelikler.push(yeniAb);
     }
     return v;

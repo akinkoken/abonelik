@@ -4,6 +4,7 @@ var SERVISLER = [
   { ad: 'Disney+', kategori: 'Dizi/Film', renk: '#1d4ed8', para: 'TRY', logo: 'disneyplus' },
   { ad: 'Prime Video', kategori: 'Dizi/Film', renk: '#0e7490', para: 'TRY', logo: 'primevideo' },
   { ad: 'TV+', kategori: 'Dizi/Film', renk: '#1e3a8a', para: 'TRY', logo: 'tvplus' },
+  { ad: 'TV+ & HBO Max', kategori: 'Dizi/Film', renk: '#1e3a8a', para: 'TRY', logo: 'tvplus', logo2: 'hbomax' },
   { ad: 'S Sport Plus', kategori: 'Spor', renk: '#b91c1c', para: 'TRY', logo: 'ssport' },
   { ad: 'HBO Max', kategori: 'Dizi/Film', renk: '#5b3fa8', para: 'TRY', logo: 'hbomax' },
   { ad: 'Exxen', kategori: 'Dizi/Film', renk: '#b8860b', para: 'TRY', logo: 'exxen' },
