@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="koyu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aboneliklerim</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Abonelikler">
+<meta name="theme-color" content="#ecf6f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="zemin" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+<header class="ust">
+  <div class="ust-satir">
+    <button class="ekle-dugme" id="ekleDugme" data-e="yeni" aria-label="Abonelik ekle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <h1 id="baslik">Abonelikler</h1>
+</header>
+
+<main class="ana" id="icerik" aria-live="polite"></main>
+
+<nav class="alt" aria-label="Ana gezinme">
+  <button class="sekme" data-e="sekme" data-v="ozet" aria-label="Abonelikler">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>
+  </button>
+  <button class="sekme" data-e="sekme" data-v="takvim" aria-label="Takvim">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+  </button>
+  <button class="sekme" data-e="sekme" data-v="rapor" aria-label="Rapor">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+  </button>
+  <button class="sekme" data-e="sekme" data-v="ayarlar" aria-label="Ayarlar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.2 2.7-.4.9 2.6 2.5 1.2-.7 2.7 1.7 2.1-1.7 2.1.7 2.7-2.5 1.2-.9 2.6-2.7-.4L12 21.2 10.4 19l-2.7.4-.9-2.6-2.5-1.2.7-2.7L3.3 10.8 5 8.7l-.7-2.7 2.5-1.2.9-2.6 2.7.4z"/></svg>
+  </button>
+</nav>
+
+<div class="katman" id="katman" hidden></div>
+<div class="diyalog-katman" id="diyalog" hidden></div>
+<div class="bildirim" id="bildirim" role="status" hidden></div>
+<noscript><p style="padding:24px">Bu uygulama için JavaScript gerekir.</p></noscript>
+
+<script src="hesap.js"></script>
+<script src="servisler.js"></script>
+<script src="logolar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
